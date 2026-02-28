@@ -174,16 +174,16 @@ const Dashboard = () => {
         )}
 
         <aside
-          className={`absolute lg:relative z-20 lg:z-auto w-64 xl:w-72 h-full bg-card/50 backdrop-blur-md border-r border-border overflow-y-auto transition-transform duration-300 shrink-0 ${
+          className={`absolute lg:relative z-20 lg:z-auto w-48 xl:w-52 h-full bg-card/50 backdrop-blur-md border-r border-border overflow-y-auto transition-transform duration-300 shrink-0 ${
             sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
           }`}
         >
-          <div className="p-3 space-y-1">
-            <div className="flex items-center justify-between px-2 py-3 mb-1">
-              <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.15em]">
+          <div className="p-2 space-y-0.5">
+            <div className="flex items-center justify-between px-1.5 py-2 mb-0.5">
+              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.15em]">
                 Slides
               </p>
-              <span className="text-[10px] font-semibold bg-primary/15 text-primary px-2 py-0.5 rounded-full">
+              <span className="text-[9px] font-semibold bg-primary/15 text-primary px-1.5 py-0.5 rounded-full">
                 {searchQuery ? filteredSlides.length : slides.length}
               </span>
             </div>
@@ -197,13 +197,13 @@ const Dashboard = () => {
                     setCurrentSlide(idx);
                     setSidebarOpen(false);
                   }}
-                  className={`w-full text-left rounded-xl transition-all duration-200 group overflow-hidden ${
+                  className={`w-full text-left rounded-lg transition-all duration-200 group overflow-hidden ${
                     isActive
-                      ? "bg-primary/10 ring-1 ring-primary/40 shadow-lg shadow-primary/5"
+                      ? "bg-primary/10 ring-1 ring-primary/40 shadow-md shadow-primary/5"
                       : "hover:bg-muted/60"
                   }`}
                 >
-                  <div className="relative aspect-video w-full overflow-hidden rounded-t-xl bg-secondary/50">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-t-lg bg-secondary/50">
                     <img
                       src={slide.image}
                       alt={slide.imageAlt}
@@ -213,7 +213,7 @@ const Dashboard = () => {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
                     <span
-                      className={`absolute top-2 left-2 text-[10px] font-bold w-5 h-5 rounded-md flex items-center justify-center ${
+                      className={`absolute top-1 left-1 text-[9px] font-bold w-4 h-4 rounded flex items-center justify-center ${
                         isActive
                           ? "bg-primary text-primary-foreground"
                           : "bg-background/70 text-foreground/80 backdrop-blur-sm"
@@ -225,15 +225,12 @@ const Dashboard = () => {
                       <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
                     )}
                   </div>
-                  <div className="px-3 py-2">
-                    <span className={`text-[11px] font-semibold leading-tight line-clamp-1 ${
+                  <div className="px-2 py-1.5">
+                    <span className={`text-[10px] font-semibold leading-tight line-clamp-1 ${
                       isActive ? "text-primary" : "text-foreground/80"
                     }`}>
                       {slide.title}
                     </span>
-                    <p className="text-[10px] text-muted-foreground truncate mt-0.5">
-                      {slide.subtitle}
-                    </p>
                   </div>
                 </button>
               );
