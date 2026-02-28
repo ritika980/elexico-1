@@ -66,16 +66,40 @@ const Dashboard = () => {
   const exportPDF = async () => {
     if (!slideRef.current || exporting) return;
     setExporting(true);
-    const savedZoom = zoomLevel;
-    setZoomLevel(1);
-    await new Promise((r) => setTimeout(r, 400));
 
     try {
-      const canvas = await html2canvas(slideRef.current, {
+      const cloned = slideRef.current.cloneNode(true) as HTMLElement;
+      cloned.style.transform = "none";
+      cloned.style.width = "1280px";
+      cloned.style.height = "720px";
+      cloned.style.position = "absolute";
+      cloned.style.left = "-9999px";
+      cloned.style.top = "0";
+      document.body.appendChild(cloned);
+
+      const images = cloned.querySelectorAll("img");
+      await Promise.all(
+        Array.from(images).map(
+          (img) =>
+            new Promise<void>((resolve) => {
+              if (img.complete) return resolve();
+              img.onload = () => resolve();
+              img.onerror = () => resolve();
+            })
+        )
+      );
+
+      const canvas = await html2canvas(cloned, {
         scale: 2,
         useCORS: true,
-        backgroundColor: null,
+        allowTaint: true,
+        backgroundColor: "#0f1729",
+        width: 1280,
+        height: 720,
       });
+
+      document.body.removeChild(cloned);
+
       const imgData = canvas.toDataURL("image/png");
       const pdf = new jsPDF("landscape", "mm", "a4");
       const w = pdf.internal.pageSize.getWidth();
@@ -86,7 +110,6 @@ const Dashboard = () => {
       console.error("PDF export failed:", err);
     }
 
-    setZoomLevel(savedZoom);
     setExporting(false);
   };
 
@@ -151,16 +174,22 @@ const Dashboard = () => {
         )}
 
         <aside
-          className={`absolute lg:relative z-20 lg:z-auto w-60 xl:w-64 h-full bg-card border-r border-border overflow-y-auto transition-transform duration-300 shrink-0 ${
+          className={`absolute lg:relative z-20 lg:z-auto w-64 xl:w-72 h-full bg-card/50 backdrop-blur-md border-r border-border overflow-y-auto transition-transform duration-300 shrink-0 ${
             sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
           }`}
         >
-          <div className="p-2.5 space-y-1.5">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-2">
-              Slides ({searchQuery ? filteredSlides.length : slides.length})
-            </p>
+          <div className="p-3 space-y-1">
+            <div className="flex items-center justify-between px-2 py-3 mb-1">
+              <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.15em]">
+                Slides
+              </p>
+              <span className="text-[10px] font-semibold bg-primary/15 text-primary px-2 py-0.5 rounded-full">
+                {searchQuery ? filteredSlides.length : slides.length}
+              </span>
+            </div>
             {(searchQuery ? filteredSlides : slides).map((slide) => {
               const idx = slides.findIndex((s) => s.id === slide.id);
+              const isActive = currentSlide === idx;
               return (
                 <button
                   key={slide.id}
@@ -168,23 +197,43 @@ const Dashboard = () => {
                     setCurrentSlide(idx);
                     setSidebarOpen(false);
                   }}
-                  className={`w-full text-left p-3 rounded-xl transition-all duration-200 group ${
-                    currentSlide === idx
-                      ? "bg-primary/15 border border-primary/40"
-                      : "hover:bg-muted border border-transparent"
+                  className={`w-full text-left rounded-xl transition-all duration-200 group overflow-hidden ${
+                    isActive
+                      ? "bg-primary/10 ring-1 ring-primary/40 shadow-lg shadow-primary/5"
+                      : "hover:bg-muted/60"
                   }`}
                 >
-                  <div className="flex items-center gap-2.5">
+                  <div className="relative aspect-video w-full overflow-hidden rounded-t-xl bg-secondary/50">
+                    <img
+                      src={slide.image}
+                      alt={slide.imageAlt}
+                      className={`w-full h-full object-cover transition-all duration-300 ${
+                        isActive ? "brightness-100" : "brightness-75 group-hover:brightness-90"
+                      }`}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
                     <span
-                      className={`text-xs font-bold w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                        currentSlide === idx
+                      className={`absolute top-2 left-2 text-[10px] font-bold w-5 h-5 rounded-md flex items-center justify-center ${
+                        isActive
                           ? "bg-primary text-primary-foreground"
-                          : "bg-muted text-muted-foreground group-hover:bg-secondary"
+                          : "bg-background/70 text-foreground/80 backdrop-blur-sm"
                       }`}
                     >
                       {slide.id}
                     </span>
-                    <span className="text-xs font-medium truncate">{slide.title}</span>
+                    {isActive && (
+                      <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
+                    )}
+                  </div>
+                  <div className="px-3 py-2">
+                    <span className={`text-[11px] font-semibold leading-tight line-clamp-1 ${
+                      isActive ? "text-primary" : "text-foreground/80"
+                    }`}>
+                      {slide.title}
+                    </span>
+                    <p className="text-[10px] text-muted-foreground truncate mt-0.5">
+                      {slide.subtitle}
+                    </p>
                   </div>
                 </button>
               );
